@@ -19,6 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Render check (Core Image pipeline on macOS)
+        continue-on-error: true
+        run: |
+          swiftc -O FilmSim/Models/*.swift FilmSim/Rendering/FilmRenderer.swift Tools/RenderCheck/main.swift -o rendercheck
+          ./rendercheck
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

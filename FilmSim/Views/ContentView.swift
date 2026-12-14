@@ -113,6 +113,8 @@ struct ContentView: View {
                 HStack {
                     if model.bypass {
                         badge("ASLI iPhone", color: .gray)
+                    } else if let issue = model.renderIssue {
+                        badge(issue, color: .red)
                     } else if let note = model.focalLengthNote {
                         badge(note, color: .orange)
                     }

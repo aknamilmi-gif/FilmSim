@@ -1,4 +1,5 @@
 import CoreImage
+import CoreImage.CIFilterBuiltins
 import CoreVideo
 import Metal
 
@@ -24,6 +25,7 @@ final class FilmRenderer {
     private let lock = NSLock()
     private var params: Params
     private var latest: CIImage?
+    private var issue: String?
 
     // Only touched from the video queue.
     private var cubeCache: [String: Data] = [:]
@@ -72,6 +74,7 @@ final class FilmRenderer {
     func process(pixelBuffer: CVPixelBuffer, rawSceneEV: Double?) -> CIImage {
         let p = currentParams()
         var image = Self.cropToFilmFrame(CIImage(cvPixelBuffer: pixelBuffer))
+        var issues: [String] = []
 
         if !p.bypass {
             var stops = 0.0
@@ -85,25 +88,52 @@ final class FilmRenderer {
             }
             stops = min(max(stops, -8), 8)
 
-            image = image.applyingFilter("CIColorCubeWithColorSpace", parameters: [
-                "inputCubeDimension": Self.cubeDimension,
-                "inputCubeData": cube(for: p.film, stops: stops),
-                "inputColorSpace": srgb,
-            ])
+            // Each stage falls back to its input if Core Image gives back nothing usable,
+            // so one broken filter never blanks or freezes the preview.
+            image = checked(applyFilmLook(to: image, film: p.film, stops: stops), else: image, stage: "film", issues: &issues)
             if p.film.halation > 0 {
-                image = addHalation(to: image, strength: p.film.halation)
+                image = checked(addHalation(to: image, strength: p.film.halation), else: image, stage: "halasi", issues: &issues)
             }
             // Underexposed negatives look grainier.
             let grain = min(0.25, p.film.grain * (1 + 0.4 * max(0, -stops)))
             if grain > 0 {
-                image = addGrain(to: image, amount: grain)
+                image = checked(addGrain(to: image, amount: grain), else: image, stage: "grain", issues: &issues)
             }
         }
 
         lock.lock()
         latest = image
+        issue = issues.isEmpty ? nil : "Filter gagal: " + issues.joined(separator: ", ")
         lock.unlock()
         return image
+    }
+
+    /// Describes filter stages that failed on the last frame, or nil when all worked.
+    func currentIssue() -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        return issue
+    }
+
+    static func isUsable(_ image: CIImage?) -> Bool {
+        guard let e = image?.extent else { return false }
+        return !e.isNull && !e.isEmpty && !e.isInfinite && e.width >= 1 && e.height >= 1
+    }
+
+    private func checked(_ candidate: CIImage?, else fallback: CIImage, stage: String, issues: inout [String]) -> CIImage {
+        if let candidate, Self.isUsable(candidate) { return candidate }
+        issues.append(stage)
+        return fallback
+    }
+
+    /// Exposure shift + film curve + colour, via a 3D LUT.
+    func applyFilmLook(to image: CIImage, film: FilmStock, stops: Double) -> CIImage? {
+        let filter = CIFilter.colorCubeWithColorSpace()
+        filter.inputImage = image
+        filter.cubeDimension = Float(Self.cubeDimension)
+        filter.cubeData = cube(for: film, stops: stops)
+        filter.colorSpace = srgb
+        return filter.outputImage?.cropped(to: image.extent)
     }
 
     /// Centre-crops to a portrait 2:3 frame (a 35mm negative held vertically).
@@ -134,7 +164,7 @@ final class FilmRenderer {
         return data
     }
 
-    private func addGrain(to image: CIImage, amount: Double) -> CIImage {
+    func addGrain(to image: CIImage, amount: Double) -> CIImage {
         let e = image.extent
         let k = CGFloat(min(amount * 4, 0.9))
         let dx = CGFloat.random(in: 0..<512)
@@ -159,7 +189,7 @@ final class FilmRenderer {
         return noise.applyingFilter("CISoftLightBlendMode", parameters: [kCIInputBackgroundImageKey: image])
     }
 
-    private func addHalation(to image: CIImage, strength: Double) -> CIImage {
+    func addHalation(to image: CIImage, strength: Double) -> CIImage {
         let e = image.extent
         let k = CGFloat(strength)
         let glow = image

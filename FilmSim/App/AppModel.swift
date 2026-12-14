@@ -43,6 +43,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var achievedFocalLength: Double?
     @Published private(set) var cameraStatus: CameraStatus = .idle
     @Published private(set) var iphoneReadout = ""
+    @Published private(set) var renderIssue: String?
     @Published var toast: String?
 
     private enum Keys {
@@ -177,6 +178,7 @@ final class AppModel: ObservableObject {
 
     private func handle(_ stats: CameraController.FrameStats) {
         rawSceneEV = stats.rawSceneEV
+        if renderIssue != stats.renderIssue { renderIssue = stats.renderIssue }
         if let h = stats.histogram {
             histogram = h
         }

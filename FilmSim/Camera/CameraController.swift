@@ -11,6 +11,7 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         let iphoneISO: Double?
         let iphoneShutter: Double?
         let iphoneAperture: Double?
+        let renderIssue: String?
     }
 
     private struct Meter {
@@ -205,7 +206,8 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
             histogram: renderer.histogram(of: image),
             iphoneISO: meter?.iso,
             iphoneShutter: meter?.shutter,
-            iphoneAperture: meter?.aperture
+            iphoneAperture: meter?.aperture,
+            renderIssue: renderer.currentIssue()
         )
         DispatchQueue.main.async { [weak self] in
             self?.onStats?(stats)
