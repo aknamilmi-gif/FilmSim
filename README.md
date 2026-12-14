@@ -53,7 +53,8 @@ Ada dua jalur:
    git push -u origin main
    ```
 3. Buka tab **Actions** di GitHub → workflow **Build unsigned IPA** jalan otomatis (±5 menit).
-   Setelah selesai, unduh artefak **FilmSim-ipa** (zip berisi `FilmSim.ipa`).
+   Workflow mencoba beberapa jenis server macOS sekaligus. Setelah selesai, unduh salah satu
+   artefak **FilmSim-ipa-…** yang berhasil (zip berisi `FilmSim.ipa`).
 4. Di Windows, pasang **iTunes** dan **iCloud** versi dari situs Apple (bukan Microsoft Store),
    lalu pasang **Sideloadly** (sideloadly.io).
 5. Colokkan iPhone 15 dengan kabel, pilih *Trust* di iPhone.

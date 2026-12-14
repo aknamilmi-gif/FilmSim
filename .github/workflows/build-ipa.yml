@@ -7,7 +7,14 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Several macOS runner pools: if one has no capacity, another usually does.
+    # Each successful job uploads its own IPA; any one of them is fine to install.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-14, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -38,5 +45,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FilmSim-ipa
+          name: FilmSim-ipa-${{ matrix.os }}
           path: FilmSim.ipa
