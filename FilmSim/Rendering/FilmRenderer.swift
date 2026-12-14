@@ -185,8 +185,12 @@ final class FilmRenderer {
                 "inputMinComponents": CIVector(x: 0, y: 0, z: 0, w: 1),
                 "inputMaxComponents": CIVector(x: 1, y: 1, z: 1, w: 1),
             ])
+            // The alpha bias / clamp above paint the infinite plane outside the frame: crop back.
+            .cropped(to: e)
         // Soft light around 50% grey: neutral where noise = 0.5, strongest in the mid-tones.
-        return noise.applyingFilter("CISoftLightBlendMode", parameters: [kCIInputBackgroundImageKey: image])
+        return noise
+            .applyingFilter("CISoftLightBlendMode", parameters: [kCIInputBackgroundImageKey: image])
+            .cropped(to: e)
     }
 
     func addHalation(to image: CIImage, strength: Double) -> CIImage {
@@ -213,7 +217,9 @@ final class FilmRenderer {
                 "inputBVector": CIVector(x: 0.2 * k, y: 0, z: 0, w: 0),
                 "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
             ])
-        return glow.applyingFilter("CIScreenBlendMode", parameters: [kCIInputBackgroundImageKey: image])
+        return glow
+            .applyingFilter("CIScreenBlendMode", parameters: [kCIInputBackgroundImageKey: image])
+            .cropped(to: e)
     }
 
     // MARK: - Histogram
