@@ -74,7 +74,7 @@ object FilmLook {
     private fun encode(stops: Double, film: FilmStock): Float =
         (film.blackLift + (1 - film.blackLift) * linearToSrgb(tone(stops, film))).toFloat()
 
-    /** RGBA float cube, red varying fastest (the layout glTexImage3D expects). sRGB in, sRGB out. */
+    /** RGBA float cube, red varying fastest then green, then blue. sRGB in, sRGB out. */
     fun makeCube(film: FilmStock, stops: Double, n: Int): FloatArray {
         val gain = 2.0.pow(stops)
         val levels = DoubleArray(n) { srgbToLinear(it.toDouble() / (n - 1)) }

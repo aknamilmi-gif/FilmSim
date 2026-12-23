@@ -52,15 +52,19 @@ class FilmPipeline {
     private val histogramTarget = makeTarget(90, 135)
     private val meterTarget = makeTarget(24, 36)
 
-    private val lutTexture = newTexture(GLES30.GL_TEXTURE_3D)
+    private val lutTexture = newTexture(GLES30.GL_TEXTURE_2D)
     var loadedLut: FilmLut.Key? = null
         private set
 
+    /**
+     * Stores the cube as a 2D texture with its blue slices stacked vertically. A 3D texture would be
+     * simpler, but some GL drivers (the Android emulator's, for one) silently drop part of its data.
+     */
     fun uploadLut(lut: FilmLut) {
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, lutTexture)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, lutTexture)
         lut.data.position(0)
-        GLES30.glTexImage3D(
-            GLES30.GL_TEXTURE_3D, 0, GLES30.GL_RGBA16F, FilmLut.SIZE, FilmLut.SIZE, FilmLut.SIZE, 0,
+        GLES30.glTexImage2D(
+            GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA16F, FilmLut.SIZE, FilmLut.SIZE * FilmLut.SIZE, 0,
             GLES30.GL_RGBA, GLES30.GL_FLOAT, lut.data,
         )
         loadedLut = lut.key
@@ -143,9 +147,7 @@ class FilmPipeline {
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture)
         GLES30.glUniform1i(filmProgram.uniform("uCamera"), 0)
-        GLES30.glActiveTexture(GLES30.GL_TEXTURE1)
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, lutTexture)
-        GLES30.glUniform1i(filmProgram.uniform("uLut"), 1)
+        texture(1, lutTexture, filmProgram, "uLut")
         GLES30.glUniform1i(filmProgram.uniform("uUseFilm"), if (useFilm) 1 else 0)
         GLES30.glUniformMatrix4fv(filmProgram.uniform("uMatrix"), 1, false, matrix, 0)
         val (cropX, cropY) = cropToFilmFrame(streamAspect)
@@ -237,9 +239,6 @@ class FilmPipeline {
             GLES30.glTexParameteri(type, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
             GLES30.glTexParameteri(type, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
             GLES30.glTexParameteri(type, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
-            if (type == GLES30.GL_TEXTURE_3D) {
-                GLES30.glTexParameteri(type, GLES30.GL_TEXTURE_WRAP_R, GLES30.GL_CLAMP_TO_EDGE)
-            }
             return ids[0]
         }
     }

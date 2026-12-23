@@ -40,18 +40,24 @@ void main() {
 internal const val FILM_FRAGMENT = """#version 300 es
 #extension GL_OES_EGL_image_external_essl3 : require
 precision highp float;
-precision highp sampler3D;
 uniform samplerExternalOES uCamera;
-uniform sampler3D uLut;
+uniform highp sampler2D uLut;  // blue slices stacked vertically
 uniform int uUseFilm;
 in vec2 vUv;
 out vec4 color;
+
+vec3 lookUp(vec3 c) {
+    float n = float(textureSize(uLut, 0).x);
+    vec3 p = c * (n - 1.0);
+    float slice = min(floor(p.b), n - 2.0);
+    // Red and green are interpolated by the sampler, blue between the two nearest slices.
+    vec2 uv = vec2((p.r + 0.5) / n, (slice * n + p.g + 0.5) / (n * n));
+    return mix(texture(uLut, uv).rgb, texture(uLut, uv + vec2(0.0, 1.0 / n)).rgb, p.b - slice);
+}
+
 void main() {
     vec3 c = clamp(texture(uCamera, vUv).rgb, 0.0, 1.0);
-    if (uUseFilm == 1) {
-        float n = float(textureSize(uLut, 0).x);
-        c = texture(uLut, c * (n - 1.0) / n + 0.5 / n).rgb;
-    }
+    if (uUseFilm == 1) c = lookUp(c);
     color = vec4(c, 1.0);
 }
 """

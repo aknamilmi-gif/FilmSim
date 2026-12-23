@@ -10,6 +10,7 @@ import android.opengl.EGLConfig
 import android.opengl.GLES11Ext
 import android.view.Surface
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.filmsim.app.model.FilmLook
 import com.filmsim.app.model.FilmStock
 import com.filmsim.app.render.FilmLut
 import com.filmsim.app.render.FilmPipeline
@@ -108,6 +109,18 @@ class PipelineTest {
         val film = FilmStock.SUPERIA_XTRA400.copy(grain = 0.0)
         val image = render(film, eighths = 4, solid(Color.rgb(128, 127, 127)))
         assertColor("film LUT", Color.rgb(153, 154, 154), image.getPixel(640, 960), 2)
+    }
+
+    @Test
+    fun colorsGoThroughTheRightPartOfTheTable() {
+        val film = FilmStock.KODAK_GOLD200.copy(grain = 0.0)
+        for (color in listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.WHITE, Color.rgb(200, 90, 40), Color.rgb(30, 80, 190))) {
+            val expected = FloatArray(3)
+            fun linear(v: Int) = FilmLook.srgbToLinear(v / 255.0)
+            FilmLook.render(linear(Color.red(color)), linear(Color.green(color)), linear(Color.blue(color)), film, 1.0, expected, 0)
+            val actual = render(film, 0, solid(color)).getPixel(640, 960)
+            assertColor(Integer.toHexString(color), Color.rgb(expected[0], expected[1], expected[2]), actual, 8)
+        }
     }
 
     @Test
