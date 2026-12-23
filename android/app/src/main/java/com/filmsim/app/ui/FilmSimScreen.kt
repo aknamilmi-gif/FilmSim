@@ -108,7 +108,7 @@ private fun TopBar(model: AppModel) {
             )
             model.phoneExposure?.let {
                 Text(
-                    "HP ISO ${it.iso.roundToInt()} · ${ExposureMath.formatShutter(it.shutter)} · " +
+                    "Phone ISO ${it.iso.roundToInt()} · ${ExposureMath.formatShutter(it.shutter)} · " +
                         ExposureMath.formatAperture(it.aperture),
                     color = Grey, fontSize = 11.sp, lineHeight = 13.sp,
                 )
@@ -129,7 +129,7 @@ private fun FilmMenu(model: AppModel, modifier: Modifier) {
             Text("ISO ${model.film.iso.roundToInt()}", color = Orange, fontSize = 12.sp, lineHeight = 14.sp)
         }
         DropdownMenu(open, onDismissRequest = { open = false }) {
-            for ((kind, title) in listOf(FilmKind.COLOR to "Film warna", FilmKind.BLACK_WHITE to "Film hitam-putih")) {
+            for ((kind, title) in listOf(FilmKind.COLOR to "Colour film", FilmKind.BLACK_WHITE to "Black and white film")) {
                 Text(title, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Grey, fontSize = 12.sp)
                 for (stock in FilmStock.ALL.filter { it.kind == kind }) {
                     MenuItem("${stock.name} · ${stock.iso.roundToInt()}", stock == model.film) {
@@ -176,7 +176,7 @@ private fun Preview(model: AppModel) {
 
         val note = when {
             model.error != null -> model.error!! to Red
-            model.bypass -> "ASLI HP" to Color.Gray
+            model.bypass -> "ORIGINAL" to Color.Gray
             else -> model.focalLengthNote?.let { it to Orange }
         }
         if (note != null) {
@@ -219,14 +219,14 @@ private fun CameraGate(model: AppModel) {
             Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
             Alignment.CenterHorizontally,
         ) {
-            Text("Izinkan kamera untuk mengukur cahaya.", color = Color.White, textAlign = TextAlign.Center)
-            Button({ launcher.launch(Manifest.permission.CAMERA) }) { Text("Izinkan kamera") }
+            Text("Allow the camera to measure light.", color = Color.White, textAlign = TextAlign.Center)
+            Button({ launcher.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
             // After two refusals Android stops asking, so the only way left is the settings page.
             Button({
                 context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
                 )
-            }) { Text("Buka Pengaturan") }
+            }) { Text("Open Settings") }
         }
     }
 }
@@ -333,7 +333,7 @@ private fun BottomBar(model: AppModel, onSettings: () -> Unit) {
             Modifier
                 .size(width = 72.dp, height = 48.dp)
                 .background(if (model.bypass) Color.White else Color.White.copy(alpha = 0.14f), RoundedCornerShape(10.dp))
-                .semantics { contentDescription = "Tahan untuk melihat gambar asli HP" }
+                .semantics { contentDescription = "Hold to see the phone's original image" }
                 .pointerInput(model) {
                     detectTapGestures(onPress = {
                         model.showOriginal(true)
@@ -353,12 +353,12 @@ private fun BottomBar(model: AppModel, onSettings: () -> Unit) {
                 .padding(7.dp)
                 .clip(CircleShape)
                 .background(if (pressed) Orange else Color.White)
-                .clickable(role = Role.Button, onClickLabel = "Simpan foto simulasi") {
+                .clickable(role = Role.Button, onClickLabel = "Save simulated photo") {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     pressed = true
                     model.capture()
                 }
-                .semantics { contentDescription = "Simpan foto simulasi" },
+                .semantics { contentDescription = "Save simulated photo" },
         )
 
         Box(
@@ -369,7 +369,7 @@ private fun BottomBar(model: AppModel, onSettings: () -> Unit) {
                 .clickable(role = Role.Button, onClick = onSettings),
             Alignment.Center,
         ) {
-            Text("Setelan", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text("Settings", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

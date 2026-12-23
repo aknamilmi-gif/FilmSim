@@ -50,7 +50,7 @@ data class FilmStock(
             balance = Rgb(-0.04, 0.03, 0.04),
             shadowTint = Rgb(-0.10, 0.12, 0.02), highlightTint = Rgb(0.03, 0.0, -0.04),
             grain = 0.05,
-            note = "Warna tajam khas Fuji, hijau & cyan kuat, bayangan sedikit kehijauan. Toleran overexposure.",
+            note = "Crisp Fuji colours, strong greens and cyans, slightly green shadows. Tolerates overexposure.",
         )
 
         val FUJI200 = FilmStock(
@@ -59,7 +59,7 @@ data class FilmStock(
             balance = Rgb(-0.02, 0.04, 0.02),
             shadowTint = Rgb(-0.06, 0.08, 0.04), highlightTint = Rgb(0.02, 0.01, -0.02),
             grain = 0.035,
-            note = "Netral-dingin, hijau lembut. Butuh cahaya cukup.",
+            note = "Neutral to cool, soft greens. Needs enough light.",
         )
 
         val KODAK_GOLD200 = FilmStock(
@@ -68,7 +68,7 @@ data class FilmStock(
             balance = Rgb(0.08, 0.03, -0.10),
             shadowTint = Rgb(0.02, 0.0, -0.06), highlightTint = Rgb(0.06, 0.03, -0.08),
             grain = 0.04,
-            note = "Hangat keemasan, kuning kuat. Paling enak di siang hari cerah.",
+            note = "Warm and golden, strong yellows. Best on a sunny day.",
         )
 
         val COLOR_PLUS200 = FilmStock(
@@ -77,7 +77,7 @@ data class FilmStock(
             balance = Rgb(0.09, 0.02, -0.07),
             shadowTint = Rgb(0.04, 0.0, -0.04), highlightTint = Rgb(0.05, 0.02, -0.06),
             grain = 0.05, blackLift = 0.03,
-            note = "Hangat, sedikit pudar/vintage, kontras lebih rendah.",
+            note = "Warm, slightly faded vintage look, lower contrast.",
         )
 
         val ULTRA_MAX400 = FilmStock(
@@ -86,7 +86,7 @@ data class FilmStock(
             balance = Rgb(0.06, 0.02, -0.07),
             shadowTint = Rgb(0.0, 0.02, -0.03), highlightTint = Rgb(0.05, 0.02, -0.05),
             grain = 0.05,
-            note = "Hangat dan saturasi tinggi, kontras kuat. Serbaguna.",
+            note = "Warm and saturated, strong contrast. All-rounder.",
         )
 
         val PORTRA400 = FilmStock(
@@ -95,7 +95,7 @@ data class FilmStock(
             balance = Rgb(0.04, 0.01, -0.03),
             shadowTint = Rgb(0.0, 0.01, 0.02), highlightTint = Rgb(0.03, 0.01, -0.02),
             grain = 0.035,
-            note = "Warna kulit natural, kontras lembut, latitude sangat lebar (+4 stop).",
+            note = "Natural skin tones, soft contrast, very wide latitude (+4 stops).",
         )
 
         val PORTRA800 = FilmStock(
@@ -104,7 +104,7 @@ data class FilmStock(
             balance = Rgb(0.05, 0.01, -0.04),
             highlightTint = Rgb(0.03, 0.01, -0.03),
             grain = 0.055,
-            note = "Portra untuk cahaya rendah, sedikit lebih hangat dan grain lebih terlihat.",
+            note = "Portra for low light, slightly warmer with more visible grain.",
         )
 
         val CINESTILL800_T = FilmStock(
@@ -113,7 +113,7 @@ data class FilmStock(
             balance = Rgb(-0.20, 0.0, 0.22),
             shadowTint = Rgb(-0.04, 0.02, 0.06), highlightTint = Rgb(0.06, 0.0, -0.02),
             grain = 0.06, halation = 0.6,
-            note = "Film tungsten (3200K): di siang hari kebiruan. Halasi merah di sekitar lampu.",
+            note = "Tungsten film (3200K): bluish in daylight. Red halation around lights.",
         )
 
         val LOMO400 = FilmStock(
@@ -122,7 +122,7 @@ data class FilmStock(
             balance = Rgb(0.04, 0.0, -0.03),
             shadowTint = Rgb(-0.02, 0.0, 0.06), highlightTint = Rgb(0.04, 0.02, -0.04),
             grain = 0.06, blackLift = 0.025,
-            note = "Saturasi tinggi, kontras kuat, karakter lo-fi.",
+            note = "High saturation, strong contrast, lo-fi character.",
         )
 
         val LOMO800 = FilmStock(
@@ -131,35 +131,35 @@ data class FilmStock(
             balance = Rgb(0.06, 0.01, -0.05),
             shadowTint = Rgb(-0.02, 0.02, 0.05), highlightTint = Rgb(0.05, 0.02, -0.04),
             grain = 0.08, blackLift = 0.025,
-            note = "Untuk cahaya rendah, hangat, grain jelas.",
+            note = "For low light, warm, obvious grain.",
         )
 
         val TRI_X400 = FilmStock(
             id = "kodak-tri-x-400", name = "Kodak Tri-X 400", iso = 400.0, kind = FilmKind.BLACK_WHITE,
             latitudeUnder = 2.0, latitudeOver = 3.0, contrast = 1.12, toe = -1.8, shoulder = 1.6,
             mono = Rgb(0.25, 0.62, 0.13), grain = 0.08,
-            note = "Hitam-putih klasik, kontras tinggi, grain tegas.",
+            note = "Classic black and white, high contrast, bold grain.",
         )
 
         val HP5 = FilmStock(
             id = "ilford-hp5-400", name = "Ilford HP5 Plus 400", iso = 400.0, kind = FilmKind.BLACK_WHITE,
             latitudeUnder = 2.0, latitudeOver = 3.0, contrast = 0.95,
             mono = Rgb(0.27, 0.60, 0.13), grain = 0.07,
-            note = "Hitam-putih lembut, toleran, mudah di-push.",
+            note = "Soft black and white, forgiving, easy to push.",
         )
 
         val TMAX400 = FilmStock(
             id = "kodak-tmax-400", name = "Kodak T-Max 400", iso = 400.0, kind = FilmKind.BLACK_WHITE,
             latitudeUnder = 1.5, latitudeOver = 3.0, contrast = 1.05,
             mono = Rgb(0.28, 0.60, 0.12), grain = 0.04,
-            note = "Hitam-putih modern, grain halus, tajam.",
+            note = "Modern black and white, fine grain, sharp.",
         )
 
         val XP2 = FilmStock(
             id = "ilford-xp2-400", name = "Ilford XP2 Super 400", iso = 400.0, kind = FilmKind.BLACK_WHITE,
             latitudeUnder = 1.0, latitudeOver = 4.0, contrast = 0.88, toe = -1.6, shoulder = 2.0,
             grain = 0.025,
-            note = "Hitam-putih proses C-41, sangat toleran overexposure, kurang suka underexposure.",
+            note = "C-41 process black and white, very tolerant of overexposure, less so of underexposure.",
         )
 
         val ALL: List<FilmStock> = listOf(

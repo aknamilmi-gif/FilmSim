@@ -33,37 +33,37 @@ fun SettingsSheet(model: AppModel, onDismiss: () -> Unit) {
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Heading("Kalibrasi")
+            Heading("Calibration")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Koreksi meter", Modifier.weight(1f))
-                StepButton("−", "Kurangi koreksi") { model.selectCalibration(step(model.calibration, -1)) }
+                Text("Meter correction", Modifier.weight(1f))
+                StepButton("−", "Decrease correction") { model.selectCalibration(step(model.calibration, -1)) }
                 Text(ExposureMath.formatStops(model.calibration), fontWeight = FontWeight.SemiBold)
-                StepButton("+", "Tambah koreksi") { model.selectCalibration(step(model.calibration, 1)) }
+                StepButton("+", "Increase correction") { model.selectCalibration(step(model.calibration, 1)) }
             }
             Note(
-                "Bandingkan EV di aplikasi dengan lightmeter asli pada objek yang sama. " +
-                    "Kalau lightmeter menunjukkan EV lebih tinggi, naikkan nilai ini.",
+                "Compare the EV in the app with a real light meter on the same subject. " +
+                    "If the light meter shows a higher EV, raise this value.",
             )
 
             Heading("Film: ${model.film.name}")
             Text(
                 String.format(
-                    Locale.US, "ISO %.0f · latitude −%.1f / +%.1f stop",
+                    Locale.US, "ISO %.0f · latitude −%.1f / +%.1f stops",
                     model.film.iso, model.film.latitudeUnder, model.film.latitudeOver,
                 ),
             )
             Note(model.film.note)
 
-            Heading("Cara pakai")
+            Heading("How to use")
             Note(
-                "• Hijau terang pada meter = exposure pas (±⅓ stop).\n" +
-                    "• Hijau samar = masih dalam latitude film.\n" +
-                    "• Tahan A/B untuk melihat gambar asli HP.\n" +
-                    "• Tombol bulat menyimpan frame simulasi ke Galeri.",
+                "• Bright green on the meter = correct exposure (±⅓ stop).\n" +
+                    "• Faint green = still within the film's latitude.\n" +
+                    "• Hold A/B to see the phone's original image.\n" +
+                    "• The round button saves the simulated frame to the Gallery.",
             )
 
             OutlinedButton(model::resetToDefaults, Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("Reset ke f/9.0 · 1/120 · 31mm")
+                Text("Reset to f/9.0 · 1/120 · 31mm")
             }
         }
     }

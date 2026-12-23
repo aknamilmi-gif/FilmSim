@@ -27,12 +27,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class Verdict(val text: String) {
-    MEASURING("Mengukur cahaya…"),
-    CORRECT("Exposure pas"),
-    DARK_OK("Agak gelap, masih bisa"),
-    TOO_DARK("Terlalu gelap (underexposed)"),
-    BRIGHT_OK("Agak terang, masih aman"),
-    TOO_BRIGHT("Terlalu terang (overexposed)");
+    MEASURING("Measuring light…"),
+    CORRECT("Correct exposure"),
+    DARK_OK("A bit dark, still usable"),
+    TOO_DARK("Too dark (underexposed)"),
+    BRIGHT_OK("A bit bright, still safe"),
+    TOO_BRIGHT("Too bright (overexposed)");
 
     companion object {
         fun of(error: Double?, film: FilmStock): Verdict = when {
@@ -79,7 +79,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     init {
         renderer.onStats = { stats -> viewModelScope.launch { show(stats) } }
-        renderer.onError = { message -> viewModelScope.launch { error = "Render gagal: $message" } }
+        renderer.onError = { message -> viewModelScope.launch { error = "Rendering failed: $message" } }
         camera.onError = { error = it }
         camera.onFocalLength = { achievedFocalLength = it }
         camera.setFocalLength(focalLength)
@@ -105,7 +105,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val focalLengthNote: String?
         get() = achievedFocalLength
             ?.takeIf { abs(it - focalLength) > 1 }
-            ?.let { "HP hanya bisa ≈${it.roundToInt()}mm" }
+            ?.let { "Phone can only do ≈${it.roundToInt()}mm" }
 
     // endregion
 
@@ -158,9 +158,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch {
                 val message = try {
                     withContext(Dispatchers.IO) { savePhoto(bitmap) }
-                    "Tersimpan ke Galeri"
+                    "Saved to Gallery"
                 } catch (e: IOException) {
-                    "Gagal menyimpan: ${e.message}"
+                    "Could not save: ${e.message}"
                 }
                 Toast.makeText(getApplication(), message, Toast.LENGTH_SHORT).show()
             }
@@ -199,11 +199,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-            ?: throw IOException("galeri tidak tersedia")
+            ?: throw IOException("gallery not available")
         try {
-            val stream = resolver.openOutputStream(uri) ?: throw IOException("file tidak bisa ditulis")
+            val stream = resolver.openOutputStream(uri) ?: throw IOException("cannot write the file")
             stream.use {
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)) throw IOException("JPEG gagal dibuat")
+                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)) throw IOException("could not create the JPEG")
             }
             values.clear()
             values.put(MediaStore.Images.Media.IS_PENDING, 0)

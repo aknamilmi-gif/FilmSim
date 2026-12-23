@@ -92,7 +92,8 @@ Tidak seperti iOS, aplikasi ini tidak kedaluwarsa dan tidak perlu di-refresh. Se
 tanda tangan sementara, jadi **hapus versi lama dulu** sebelum memasang versi baru.
 
 Untuk mengembangkan di PC, buka folder `android/` dengan Android Studio. Preset film ada di
-`android/app/src/main/java/com/filmsim/app/model/FilmStock.kt` dan harus sama dengan versi iOS.
+`android/app/src/main/java/com/filmsim/app/model/FilmStock.kt` dan nilainya harus sama dengan versi iOS.
+Teks aplikasi Android memakai bahasa Inggris, versi iOS bahasa Indonesia.
 
 ## Cara kerja singkat
 

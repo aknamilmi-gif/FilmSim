@@ -58,7 +58,7 @@ class CameraController(private val context: Context, private val renderer: FilmR
                 bind(future.get(), owner)
             } catch (e: Exception) {
                 Log.e(TAG, "Camera start failed", e)
-                onError("Kamera gagal dibuka: ${e.message}")
+                onError("Could not open the camera: ${e.message}")
             }
         }, ContextCompat.getMainExecutor(context))
     }
@@ -133,7 +133,7 @@ class CameraController(private val context: Context, private val renderer: FilmR
                 // Some budget phones never report their exposure, so there is nothing to meter with.
                 if (++unmetered == 60 && smoothed == null) {
                     ContextCompat.getMainExecutor(context).execute {
-                        onError("HP ini tidak melaporkan data exposure, meter tidak bisa dipakai")
+                        onError("This phone does not report exposure data, so the meter cannot work")
                     }
                 }
                 return
