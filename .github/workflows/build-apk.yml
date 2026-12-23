@@ -81,7 +81,3 @@ jobs:
         run: |
           grep -hE "^e: |^OK|^FAILURES|^[0-9]+\) |AssertionError|Exception|Error:|AppTest" build.log emulator.log 2>/dev/null \
             | head -40 | cut -c1-500 | jq -Rrs '"::notice title=Emulator::" + (gsub("%";"%25") | gsub("\n";"%0A"))'
-
-      - name: Report screenshots
-        if: always()
-        run: ./report-image.sh

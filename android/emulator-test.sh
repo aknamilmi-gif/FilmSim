@@ -1,5 +1,5 @@
 #!/bin/bash
-# Boots an emulator with a virtual camera, runs the instrumented tests, and takes a screenshot.
+# Boots an emulator with a virtual camera, and runs the instrumented tests.
 set -euo pipefail
 
 SDK="${ANDROID_HOME:?ANDROID_HOME is not set}"
@@ -24,10 +24,5 @@ timeout 600 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)
 "$ADB" logcat -c
 "$ADB" shell am instrument -w com.filmsim.app.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.log
 "$ADB" logcat -d -s AppTest:I AndroidRuntime:E FilmRenderer:E CameraController:E
-
-"$ADB" shell pm grant com.filmsim.app android.permission.CAMERA
-"$ADB" shell am start -n com.filmsim.app/.MainActivity
-sleep 15
-"$ADB" exec-out screencap -p > screen.png
 
 grep -q "^OK (" instrumentation.log
