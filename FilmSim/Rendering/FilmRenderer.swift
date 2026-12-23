@@ -70,23 +70,27 @@ final class FilmRenderer {
 
     // MARK: - Frame processing
 
-    /// `rawSceneEV` is the metered scene brightness (EV at ISO 100) before user calibration.
-    func process(pixelBuffer: CVPixelBuffer, rawSceneEV: Double?) -> CIImage {
+    /// `rawSceneEV` is the metered scene brightness and `frameEV` the exposure the frame received
+    /// (both EV at ISO 100, before user calibration). They differ when the iPhone cannot reach a
+    /// correct exposure, e.g. in the dark. The frame is then already too dark by that difference,
+    /// so the exposure shift must start from `frameEV`; `rawSceneEV` would darken it twice.
+    func process(pixelBuffer: CVPixelBuffer, rawSceneEV: Double?, frameEV: Double?) -> CIImage {
         let p = currentParams()
         var image = Self.cropToFilmFrame(CIImage(cvPixelBuffer: pixelBuffer))
         var issues: [String] = []
 
         if !p.bypass {
-            var stops = 0.0
-            if let ev = rawSceneEV {
-                stops = ExposureMath.exposureError(
+            func filmStops(_ ev: Double?) -> Double {
+                guard let ev else { return 0 }
+                let error = ExposureMath.exposureError(
                     sceneEV100: ev + p.calibration,
                     filmISO: p.film.iso,
                     aperture: p.aperture,
                     shutter: p.shutter
                 )
+                return min(max(error, -8), 8)
             }
-            stops = min(max(stops, -8), 8)
+            let stops = filmStops(frameEV)
 
             // Each stage falls back to its input if Core Image gives back nothing usable,
             // so one broken filter never blanks or freezes the preview.
@@ -94,8 +98,8 @@ final class FilmRenderer {
             if p.film.halation > 0 {
                 image = checked(addHalation(to: image, strength: p.film.halation), else: image, stage: "halasi", issues: &issues)
             }
-            // Underexposed negatives look grainier.
-            let grain = min(0.25, p.film.grain * (1 + 0.4 * max(0, -stops)))
+            // Underexposed negatives look grainier. This is about the film, so it uses the metered scene.
+            let grain = min(0.25, p.film.grain * (1 + 0.4 * max(0, -filmStops(rawSceneEV))))
             if grain > 0 {
                 image = checked(addGrain(to: image, amount: grain), else: image, stage: "grain", issues: &issues)
             }

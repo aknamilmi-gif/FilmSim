@@ -18,7 +18,10 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         let iso: Double
         let shutter: Double
         let aperture: Double
-        let ev: Double
+        /// Scene brightness, for the meter reading.
+        let sceneEV: Double
+        /// Exposure the frame itself received, for the preview.
+        let frameEV: Double
     }
 
     let session = AVCaptureSession()
@@ -30,7 +33,8 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
     private var configured = false
 
     // Video queue state.
-    private var smoothedEV: Double?
+    private var smoothedSceneEV: Double?
+    private var smoothedFrameEV: Double?
     private var frameCount = 0
 
     /// Called on the main queue.
@@ -189,20 +193,17 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
         let meter = readMeter(sampleBuffer)
-        if let ev = meter?.ev {
-            if let current = smoothedEV, abs(ev - current) < 3 {
-                smoothedEV = current + (ev - current) * 0.15
-            } else {
-                smoothedEV = ev  // first reading or a big jump: follow at once
-            }
+        if let meter {
+            smoothedSceneEV = Self.smooth(meter.sceneEV, after: smoothedSceneEV)
+            smoothedFrameEV = Self.smooth(meter.frameEV, after: smoothedFrameEV)
         }
 
-        let image = renderer.process(pixelBuffer: pixelBuffer, rawSceneEV: smoothedEV)
+        let image = renderer.process(pixelBuffer: pixelBuffer, rawSceneEV: smoothedSceneEV, frameEV: smoothedFrameEV)
 
         frameCount += 1
         guard frameCount % 3 == 0 else { return }  // ~10 UI updates per second
         let stats = FrameStats(
-            rawSceneEV: smoothedEV,
+            rawSceneEV: smoothedSceneEV,
             histogram: renderer.histogram(of: image),
             iphoneISO: meter?.iso,
             iphoneShutter: meter?.shutter,
@@ -212,6 +213,13 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         DispatchQueue.main.async { [weak self] in
             self?.onStats?(stats)
         }
+    }
+
+    private static func smooth(_ ev: Double, after current: Double?) -> Double {
+        guard let current, abs(ev - current) < 3 else {
+            return ev  // first reading or a big jump: follow at once
+        }
+        return current + (ev - current) * 0.15
     }
 
     private func readMeter(_ sampleBuffer: CMSampleBuffer) -> Meter? {
@@ -240,7 +248,12 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         if !offset.isFinite { offset = 0 }
         offset = min(max(offset, -6), 6)
 
-        let ev = ExposureMath.sceneEV100(aperture: aperture, shutter: shutter, iso: iso, targetOffset: offset)
-        return Meter(iso: iso, shutter: shutter, aperture: aperture, ev: ev)
+        return Meter(
+            iso: iso,
+            shutter: shutter,
+            aperture: aperture,
+            sceneEV: ExposureMath.sceneEV100(aperture: aperture, shutter: shutter, iso: iso, targetOffset: offset),
+            frameEV: ExposureMath.frameEV100(aperture: aperture, shutter: shutter, iso: iso)
+        )
     }
 }

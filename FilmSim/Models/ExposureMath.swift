@@ -18,11 +18,17 @@ enum ExposureMath {
         log2(aperture * aperture / shutter)
     }
 
+    /// Exposure the iPhone gave a frame, as EV at ISO 100: a scene this bright lands on middle
+    /// grey in that frame. Equals `sceneEV100` unless auto-exposure is off target.
+    static func frameEV100(aperture: Double, shutter: Double, iso: Double) -> Double {
+        ev(aperture: aperture, shutter: shutter) - log2(iso / 100)
+    }
+
     /// Scene brightness expressed as EV at ISO 100, derived from what the iPhone camera used.
     /// `targetOffset` is AVCaptureDevice.exposureTargetOffset (positive = scene brighter than
     /// the current exposure), so it corrects for auto-exposure that has not settled or hit a limit.
     static func sceneEV100(aperture: Double, shutter: Double, iso: Double, targetOffset: Double) -> Double {
-        ev(aperture: aperture, shutter: shutter) - log2(iso / 100) + targetOffset
+        frameEV100(aperture: aperture, shutter: shutter, iso: iso) + targetOffset
     }
 
     /// Exposure error of the film camera in stops. Positive = overexposed, negative = underexposed.
