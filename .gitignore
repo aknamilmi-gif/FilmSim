@@ -4,3 +4,7 @@ Payload/
 *.ipa
 .DS_Store
 xcuserdata/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+*.apk

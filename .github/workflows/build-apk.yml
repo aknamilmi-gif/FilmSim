@@ -1,0 +1,87 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, android-app]
+    paths: ["android/**", ".github/workflows/build-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Unit tests and release APK
+        run: |
+          set -o pipefail
+          gradle --no-daemon testReleaseUnitTest assembleRelease 2>&1 | tee build.log
+          cp app/build/outputs/apk/release/app-release.apk FilmSim.apk
+
+      # Annotations are readable on the run page without signing in; logs are not.
+      - name: Report errors
+        if: failure()
+        run: |
+          grep -E "^e: |FAILED|error:|went wrong|AssertionError|    at com.filmsim" -A2 build.log \
+            | head -40 | cut -c1-600 | jq -Rrs '"::error title=Gradle::" + (gsub("%";"%25") | gsub("\n";"%0A"))'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FilmSim-apk
+          path: android/FilmSim.apk
+
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug assembleDebugAndroidTest 2>&1 | tee build.log
+
+      - name: Test on an emulator with a camera
+        run: |
+          set -o pipefail
+          ./emulator-test.sh 2>&1 | tee emulator.log
+
+      - name: Report results
+        if: always()
+        run: |
+          grep -hE "^e: |^OK|^FAILURES|^[0-9]+\) |AssertionError|Exception|Error:|AppTest" build.log emulator.log instrumentation.log 2>/dev/null \
+            | head -40 | cut -c1-500 | jq -Rrs '"::notice title=Emulator::" + (gsub("%";"%25") | gsub("\n";"%0A"))'
+
+      - name: Report screenshots
+        if: always()
+        run: ./report-image.sh
