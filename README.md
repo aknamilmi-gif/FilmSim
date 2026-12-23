@@ -1,7 +1,9 @@
-# FilmSim — lightmeter & simulasi film untuk iPhone
+# FilmSim — lightmeter & simulasi film untuk iPhone dan Android
 
 Aplikasi iOS native (SwiftUI + AVFoundation + Core Image + Metal) yang memakai kamera iPhone
 sebagai lightmeter dan menampilkan **seperti apa hasil exposure di kamera film kamu**.
+
+Versi **Android** ada di folder `android/` dan punya fitur yang sama: lihat [Android](#android).
 
 Default: **f/9.0 · 1/120 · 31mm**, film **Fujifilm Superia X-TRA 400**.
 
@@ -77,6 +79,21 @@ open FilmSim.xcodeproj
 Di Xcode: target FilmSim → *Signing & Capabilities* → pilih Team (Apple ID), ganti bundle ID
 jika perlu (mis. `com.namakamu.filmsim`), colokkan iPhone, tekan **Run**.
 
+## Android
+
+Butuh **Android 10** atau lebih baru.
+
+1. Buka tab **Actions** di GitHub → workflow **Build Android APK** → run terakhir yang berhasil.
+2. Unduh artefak **FilmSim-apk** (harus login GitHub). Isinya zip dengan `FilmSim.apk`.
+3. Kirim `FilmSim.apk` ke HP, buka file itu, lalu izinkan *Install unknown apps* saat diminta.
+4. Buka FilmSim dan izinkan akses kamera.
+
+Tidak seperti iOS, aplikasi ini tidak kedaluwarsa dan tidak perlu di-refresh. Setiap build memakai kunci
+tanda tangan sementara, jadi **hapus versi lama dulu** sebelum memasang versi baru.
+
+Untuk mengembangkan di PC, buka folder `android/` dengan Android Studio. Preset film ada di
+`android/app/src/main/java/com/filmsim/app/model/FilmStock.kt` dan harus sama dengan versi iOS.
+
 ## Cara kerja singkat
 
 ```
@@ -105,6 +122,8 @@ lewat 3D LUT (`FilmLook.swift`), yang dibuat ulang tiap 1/8 stop dan disimpan di
 ```
 project.yml                      XcodeGen spec (iOS 17+, iPhone, portrait)
 .github/workflows/build-ipa.yml  Build .ipa tanpa signing di runner macOS
+.github/workflows/build-apk.yml  Build APK dan tes di emulator Android
+android/                         Versi Android (Kotlin, Compose, CameraX, OpenGL ES 3)
 FilmSim/App                      Entry point & state (AppModel)
 FilmSim/Camera                   AVCaptureSession, metering, zoom focal length
 FilmSim/Rendering                Core Image pipeline: LUT, grain, halasi, histogram
